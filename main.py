@@ -3,6 +3,8 @@
 import csv
 from pathlib import Path
 
+from cleaning import clean_row
+
 BASE_DIR = Path(__file__).resolve().parent
 DATA_FILE = BASE_DIR / "data" / "sales_transactions.csv"
 
@@ -20,6 +22,7 @@ def main():
         return
 
     rows = load_rows(DATA_FILE)
+    cleaned_rows = [clean_row(row) for row in rows]
     print(f"Rows read: {len(rows)}")
 
 
