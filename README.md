@@ -78,4 +78,4 @@ The city, month and product breakdowns in report.txt each add up to the same 119
 
 ## AI use
 
-I used an AI assistant (Claude) while building this project and verified the results by running checks.py against the hand-calculated answer key.
+I used Claude only to explain how csv.DictReader and csv.writer work and to help with the README wording.
