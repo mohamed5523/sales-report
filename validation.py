@@ -17,7 +17,7 @@ def validate_row(row, seen_ids):
     except ValueError:
         raise ValueError(f"unit_price is not a number: {row['unit_price']}")
 
-    if row["customer_name"] == "":
+    if row["customer"] == "":
         raise ValueError("missing customer")
     if quantity <= 0:
         raise ValueError(f"quantity must be positive, got {quantity}")

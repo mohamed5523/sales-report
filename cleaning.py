@@ -12,7 +12,7 @@ def clean_row(raw_row):
     for key, value in raw_row.items():
         row[key] = value.strip()
 
-    row["customer_name"] = row["customer_name"].title()
+    row["customer"] = row["customer"].title()
     row["city"] = row["city"].title()
     row["status"] = row["status"].lower()
     row["unit_price"] = clean_price_text(row["unit_price"])

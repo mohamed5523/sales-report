@@ -49,8 +49,8 @@ def largest_paid_order(rows):
 
 
 def top_customer(rows):
-    """Return (customer_name, revenue) of the customer with the most paid revenue."""
-    per_customer = revenue_by_key(rows, "customer_name")
+    """Return (customer, revenue) of the customer with the most paid revenue."""
+    per_customer = revenue_by_key(rows, "customer")
     best_name = None
     best_total = 0
     for name, total in per_customer.items():
@@ -62,7 +62,7 @@ def top_customer(rows):
 
 def distinct_customers(rows):
     """Return how many different customers appear in the valid rows."""
-    return len({row["customer_name"] for row in rows})
+    return len({row["customer"] for row in rows})
 
 
 def counts_by_status(rows):
