@@ -2,7 +2,7 @@
 
 SalesClean is a small command-line tool in pure Python (standard library only: csv, json and pathlib). It reads the messy monthly sales CSV of a small electronics shop, cleans every row, rejects invalid rows with a clear reason instead of crashing, and writes a short revenue report, a rejected-rows file and a clean JSON file. Every figure is checked against a hand calculation. I built it following AMIT's SalesClean guided project.
 
-All names and data are synthetic, there are no real customers. The data file is the course dataset `c1-t2-course-datasets` (transactions T1001 to T1014), used unchanged.
+All names and data are synthetic, there are no real customers. The data file is the sample file from the project brief (transactions T001 to T014, with T003 repeated in the last row), used unchanged.
 
 ## How to run
 
@@ -41,11 +41,11 @@ sales-report/
 
 ## Validation rules
 
-Each row is cleaned first: text is stripped, customer_name and city are title-cased, status is lower-cased and the word EGP is removed from unit_price. Then validate_row checks, in this order:
+Each row is cleaned first: text is stripped, customer and city are title-cased, status is lower-cased and the word EGP is removed from unit_price. Then validate_row checks, in this order:
 
 1. quantity must be a whole number (the word `two` is rejected)
 2. unit_price must be a number
-3. customer_name must not be empty
+3. customer must not be empty
 4. quantity must be greater than 0
 5. unit_price must be greater than 0
 6. status must be one of paid, pending, refunded or cancelled
@@ -59,18 +59,31 @@ The first rule that fails rejects the row, and the row number, ID and reason go 
 |---|---|
 | Rows read | 15 |
 | Valid rows | 9 |
-| Rejected rows | 6 (rows 5, 7, 11, 13, 14 and 15) |
-| Paid orders | 7 |
+| Rejected rows | 6 (rows 5, 6, 7, 10, 14 and 15) |
+| Paid orders | 6 |
 | Paid revenue | 11921.50 EGP |
-| Average paid order | 1703.07 EGP |
+| Average paid order | 1986.92 EGP |
+| Largest paid order | T009, 6401.00 EGP |
+| Top customer | Ahmed, 6401.00 EGP |
 
-Only paid rows count as revenue. The pending T1003 and the refunded T1009 are valid but earn nothing.
+Only paid rows count as revenue. The refunded T004, the pending T008 and the cancelled T012 are valid but earn nothing.
+
+The rejected rows and their reasons:
+
+| Row | ID | Reason |
+|---|---|---|
+| 5 | T005 | quantity must be positive, got 0 |
+| 6 | T006 | quantity is not a whole number: two |
+| 7 | T007 | missing customer |
+| 10 | T010 | price must be positive, got -450.0 |
+| 14 | T014 | unknown status: shipped |
+| 15 | T003 | duplicate transaction_id: T003 (the first T003 in row 3 is valid) |
 
 ## Hand calculation of paid revenue
 
 ```
-2 x 220.00 + 1 x 1850.00 + 3 x 650.50 + 2 x 975.00 + 5 x 120.00 + 2 x 1850.00 + 4 x 357.50
-= 440.00 + 1850.00 + 1951.50 + 1950.00 + 600.00 + 3700.00 + 1430.00
+2 x 450.00 + 1 x 220.00 + 1 x 3200.50 + 2 x 3200.50 + 1 x 300.00 + 2 x 450.00
+= 900.00 + 220.00 + 3200.50 + 6401.00 + 300.00 + 900.00
 = 11921.50
 ```
 
@@ -78,4 +91,4 @@ The city, month and product breakdowns in report.txt each add up to the same 119
 
 ## AI use
 
-I used Claude only to explain how csv.DictReader and csv.writer work and to help with the README wording.
+I used an AI assistant (Claude) while building this project and verified the results by running checks.py against the hand-calculated answer key from the brief.
