@@ -27,29 +27,32 @@ def main():
     show("Rows read", len(rows) == 15)
     show("Valid rows", len(valid_rows) == 9)
     show("Rejected rows", len(rejected_rows) == 6)
-    show("Rejected row numbers", [record[0] for record in rejected_rows] == [5, 7, 11, 13, 14, 15])
-    show("Paid orders", len(reporting.paid_rows(valid_rows)) == 7)
+    show("Rejected row numbers", [record[0] for record in rejected_rows] == [5, 6, 7, 10, 14, 15])
+    show("Rejected IDs", [record[1] for record in rejected_rows] == ["T005", "T006", "T007", "T010", "T014", "T003"])
+    show("Rejected reasons", [record[2] for record in rejected_rows] == [
+        "quantity must be positive, got 0",
+        "quantity is not a whole number: two",
+        "missing customer",
+        "price must be positive, got -450.0",
+        "unknown status: shipped",
+        "duplicate transaction_id: T003",
+    ])
+    show("Valid plus rejected equals rows read", len(valid_rows) + len(rejected_rows) == len(rows))
+    show("Paid orders", len(reporting.paid_rows(valid_rows)) == 6)
 
-    # 440.00 + 1850.00 + 1951.50 + 1950.00 + 600.00 + 3700.00 + 1430.00 = 11921.50
+    # 900.00 + 220.00 + 3200.50 + 6401.00 + 300.00 + 900.00 = 11921.50
     show("Paid revenue", round(reporting.paid_revenue(valid_rows), 2) == 11921.50)
-    # 11921.50 / 7 = 1703.071... so 1703.07
-    show("Average paid order", round(reporting.average_paid_order(valid_rows), 2) == 1703.07)
-    # T1010 is 2 x 1850.00 = 3700.00, and Salma Nabil has only that order
-    show("Largest paid order", reporting.largest_paid_order(valid_rows) == ("T1010", 3700.00))
-    show("Top customer", reporting.top_customer(valid_rows) == ("Salma Nabil", 3700.00))
+    # 11921.50 / 6 = 1986.916... so 1986.92
+    show("Average paid order", round(reporting.average_paid_order(valid_rows), 2) == 1986.92)
+    # T009 is 2 x 3200.50 = 6401.00, and Ahmed has only that order
+    show("Largest paid order", reporting.largest_paid_order(valid_rows) == ("T009", 6401.00))
+    show("Top customer", reporting.top_customer(valid_rows) == ("Ahmed", 6401.00))
     show("Distinct customers", reporting.distinct_customers(valid_rows) == 7)
-    show("Status counts", reporting.counts_by_status(valid_rows) == {"paid": 7, "pending": 1, "refunded": 1})
+    show("Status counts", reporting.counts_by_status(valid_rows) == {"paid": 6, "refunded": 1, "pending": 1, "cancelled": 1})
 
-    expected_city = {"Alexandria": 5651.50, "Cairo": 3820.00, "Giza": 2450.00}
-    expected_month = {"2025-01": 4241.50, "2025-02": 6250.00, "2025-03": 1430.00}
-    expected_product = {
-        "Headphones": 5550.00,
-        "Keyboard": 1950.00,
-        "Phone Case": 1430.00,
-        "Power Bank": 1951.50,
-        "USB-C Cable": 600.00,
-        "Wireless Mouse": 440.00,
-    }
+    expected_city = {"Alexandria": 3200.50, "Cairo": 1200.00, "Giza": 7521.00}
+    expected_month = {"2024-03": 10721.50, "2024-04": 1200.00}
+    expected_product = {"Headset": 300.00, "Keyboard": 1800.00, "Monitor": 9601.50, "Mouse": 220.00}
     show("Revenue by city", rounded(reporting.revenue_by_key(valid_rows, "city")) == expected_city)
     show("Revenue by month", rounded(reporting.revenue_by_key(valid_rows, "month")) == expected_month)
     show("Revenue by product", rounded(reporting.revenue_by_key(valid_rows, "product")) == expected_product)
